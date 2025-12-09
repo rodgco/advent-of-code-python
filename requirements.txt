@@ -1,3 +1,4 @@
 pyright
 ruff
 advent-of-code-data
+scipy
