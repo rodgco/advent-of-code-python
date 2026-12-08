@@ -108,3 +108,8 @@ venv.bak/
 # don't include actual puzzle inputs
 # https://old.reddit.com/r/adventofcode/wiki/troubleshooting/no_asking_for_inputs
 input.txt
+
+# local mise config/secrets (AOC_SESSION lives here)
+mise.local.toml
+.mise.local.toml
+mise.toml
