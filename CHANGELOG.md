@@ -1,5 +1,22 @@
 # CHANGELOG
 
+_released `2026-12-08`_
+
+- **2025 Day 9**: Completed both parts
+  - Fixed `area()` dropping a tile for pairs with a negative delta
+    (`abs(a - b + 1)` -> `abs(a - b) + 1`), which made part 2 answer too low
+  - Part 2 now tests containment with a prepared geometry and `covers()`,
+    cutting the run from 8.4s to 0.7s
+- **2025 Day 10**: Completed both parts (BFS over light states, then an ILP for
+  the joltage counters)
+- **2025 Day 11**: Completed both parts (memoised path counts, then a DP over
+  `(device, visited)` states)
+- **2025 Day 12**: Completed (part 2 is story only)
+- **2025 Days 3-8**: Backfilled their "completed both parts" entries
+
+- **Dependencies**: refreshed the lockfile, added `matplotlib` and `shapely`
+- **`.gitignore`**: ignore local `mise.toml`, which holds the AoC session token
+
 _released `2025-12-02`_
 
 - **2025 Day 2**: Completed both parts
