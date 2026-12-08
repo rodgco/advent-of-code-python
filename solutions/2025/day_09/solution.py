@@ -2,13 +2,16 @@
 
 # puzzle prompt: https://adventofcode.com/2025/day/9
 
-from shapely.geometry import Polygon, box
+from shapely import box
+from shapely.geometry import Polygon
+from shapely.prepared import prep
 
-from ...base import IntSplit2RowSolution
+from ...base import IntSplit2RowSolution, answer
 
 
 def area(tile1, tile2):
-    return abs(tile1[0] - tile2[0] + 1) * abs(tile1[1] - tile2[1] + 1)
+    # tiles are unit squares, so both opposite corners are counted
+    return (abs(tile1[0] - tile2[0]) + 1) * (abs(tile1[1] - tile2[1]) + 1)
 
 
 class Solution(IntSplit2RowSolution):
@@ -17,8 +20,8 @@ class Solution(IntSplit2RowSolution):
 
     separator2 = ","
 
+    @answer(4748826374)
     def part_1(self) -> int:
-        self.debug(self.input)
         max_area = 0
         for index, tile1 in enumerate(self.input):
             for tile2 in self.input[index + 1 :]:
@@ -26,27 +29,21 @@ class Solution(IntSplit2RowSolution):
 
         return max_area
 
+    @answer(1554370486)
     def part_2(self) -> int:
-        coordinates = self.input
-        # Create polygon from red tile coordinates
-        polya = Polygon(coordinates)
-        self.debug(polya)
+        # The red tiles, connected in input order, are the boundary of the loop.
+        # A tile is red/green iff its center lies on or inside that polygon, and
+        # the rectangle between two tiles is all red/green iff its whole box is.
+        loop = prep(Polygon(self.input))
 
         max_area = 0
-        for index, tile1 in enumerate(coordinates):
-            for tile2 in coordinates[index + 1 :]:
-                # Create rectangle between two red tiles (as opposite corners)
-                polyb = Polygon(
-                    [tile1, (tile1[0], tile2[1]), tile2, (tile2[0], tile1[1])]
-                )
-                self.debug(polyb)
-
-                # Check if rectangle is fully contained in the polygon
-                if polya.contains(polyb):
-                    self.debug(f"I'm in {polyb} - {area(tile1, tile2)}")
-                    max_area = max(area(tile1, tile2), max_area)
+        for index, tile1 in enumerate(self.input):
+            x1, y1 = tile1
+            for tile2 in self.input[index + 1 :]:
+                candidate = area(tile1, tile2)
+                if candidate <= max_area:
+                    continue
+                if loop.covers(box(x1, y1, *tile2)):
+                    max_area = candidate
 
         return max_area
-
-    # @answer((1234, 4567))
-    #     pass
