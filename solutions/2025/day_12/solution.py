@@ -90,11 +90,13 @@ def packs(
     for column, (shape_index, _) in enumerate(columns):
         demanded[shape_index, column] = 1
 
+    # scipy's stubs only allow a scalar lb/ub, but HiGHS takes one per row
+    target = np.asarray(counts, dtype=float)
     result = milp(
         c=np.zeros(len(columns)),
         constraints=[
             LinearConstraint(cells, 0, 1),
-            LinearConstraint(demanded, counts, counts),
+            LinearConstraint(demanded, target, target),  # pyright: ignore[reportArgumentType]
         ],
         integrality=np.ones(len(columns)),
         bounds=Bounds(0, 1),
@@ -134,6 +136,6 @@ class Solution(AnyFullFunSolution):
             self.fits(width, height, counts) for width, height, counts in regions
         )
 
-    def part_2(self) -> int:
+    def part_2(self) -> None:
         # part 2 is just the story's ending, so part 1 is the whole puzzle
         pass

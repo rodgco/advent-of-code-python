@@ -44,10 +44,10 @@ class Solution(AnyFullFunSolution):
     _year = 2025
     _day = 4
 
-    def fun(self, data):
+    def fun(self, text: str):
         location_of_paper_rolls = {
             (row, col)
-            for row, line in enumerate(data.split("\n"))
+            for row, line in enumerate(text.split("\n"))
             for col, value in enumerate(line)
             if value == "@"
         }

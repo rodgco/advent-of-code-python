@@ -27,9 +27,10 @@ class Solution(TextSolution):
         count = 0
 
         for index, operation in enumerate(symbols):
-            op = switch.get(operation)
-            result = reduce(op[0], numbers[index], op[1])
-            count += result
+            if operation not in switch:
+                raise ValueError(f"unknown operation: {operation!r}")
+            op, start = switch[operation]
+            count += reduce(op, numbers[index], start)
 
         return count
 

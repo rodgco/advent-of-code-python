@@ -28,8 +28,8 @@ class Solution(AnyFunSolution):
     _year = 2025
     _day = 3
 
-    def fun(self, line):
-        return [int(digit) for digit in line]
+    def fun(self, text: str):
+        return [int(digit) for digit in text]
 
     def solve(self) -> tuple[int, int]:
         total_joltage_part1 = 0

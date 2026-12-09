@@ -15,6 +15,7 @@ from functools import wraps
 from pathlib import Path
 from pprint import pprint
 from typing import (
+    Any,
     Callable,
     Generic,
     TypeVar,
@@ -25,6 +26,7 @@ from typing import (
     final,
     overload,
 )
+
 from aocd import submit
 
 
@@ -77,8 +79,8 @@ def spinning_cursor():
 
 spinner = spinning_cursor()
 
-InputType = Union[str, int, list[int], list[str], list[list[int]]]
-IT = TypeVar("I", bound=InputType)
+InputType = Union[str, int, list[int], list[str], list[list[int]], list[list[str]]]
+IT = TypeVar("IT", bound=InputType)
 
 
 class BaseSolution(Generic[IT]):
@@ -87,7 +89,7 @@ class BaseSolution(Generic[IT]):
     regexp = r","
     spinner_count = 0
 
-    def fun(text):
+    def fun(self, text: str) -> Any:
         return text
 
     # Solution Subclasses define these
@@ -109,7 +111,7 @@ class BaseSolution(Generic[IT]):
         self.submit = submit
         self.show_spinner = show_spinner
 
-        self.input = cast(IT, self.read_input())
+        self.input = cast("IT", self.read_input())
 
     @property
     def year(self):
@@ -196,7 +198,12 @@ class BaseSolution(Generic[IT]):
                 return [int(i) for i in parts]
 
             if self.input_type == InputTypes.INTSPLIT2COL:
-                return zip(*(map(int, line.split(self.separator2)) for line in parts))
+                return cast(
+                    "InputType",
+                    list(
+                        zip(*(map(int, line.split(self.separator2)) for line in parts))
+                    ),
+                )
 
             if self.input_type == InputTypes.INTSPLIT2ROW:
                 return [list(map(int, line.split(self.separator2))) for line in parts]
@@ -205,8 +212,17 @@ class BaseSolution(Generic[IT]):
 
         if self.input_type is InputTypes.STRMATCH:
             parts = data.split(self.separator)
+            matched: list[list[str]] = []
 
-            return list(re.search(self.regexp, line).groups() for line in parts)
+            for line in parts:
+                match = re.search(self.regexp, line)
+                if match is None:
+                    raise AoCException(
+                        f'Line "{line}" does not match the pattern "{self.regexp}"',
+                    )
+                matched.append(list(match.groups()))
+
+            return cast("InputType", matched)
 
         if self.input_type is InputTypes.ANYFUNCT:
             parts = data.split(self.separator)
@@ -327,7 +343,7 @@ class StrMatchRegexpSolution(BaseSolution[list[list[str]]]):
     input_type = InputTypes.STRMATCH
 
 
-class AnyFunSolution(BaseSolution[any]):
+class AnyFunSolution(BaseSolution[Any]):
     """
     input is a complex type that will be handle by a function provided by variable fun
     """
@@ -335,7 +351,7 @@ class AnyFunSolution(BaseSolution[any]):
     input_type = InputTypes.ANYFUNCT
 
 
-class AnyFullFunSolution(BaseSolution[any]):
+class AnyFullFunSolution(BaseSolution[Any]):
     """
     input is fully sent to the function
     """

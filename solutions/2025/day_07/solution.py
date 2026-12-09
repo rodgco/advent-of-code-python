@@ -12,8 +12,8 @@ class Solution(AnyFullFunSolution):
     _year = 2025
     _day = 7
 
-    def fun(self, data):
-        lines = data.split("\n")
+    def fun(self, text: str):
+        lines = text.split("\n")
 
         start = None
         splitters = []

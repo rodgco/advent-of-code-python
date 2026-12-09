@@ -33,8 +33,8 @@ class Solution(AnyFullFunSolution):
     _year = 2025
     _day = 5
 
-    def fun(self, data):
-        ranges_block, ids_block = data.split("\n\n")
+    def fun(self, text: str):
+        ranges_block, ids_block = text.split("\n\n")
 
         ranges = [
             (item[0], item[1])

@@ -16,13 +16,18 @@ JOLTAGE = re.compile(r"\{(.*?)\}")
 
 
 def parse(line: str) -> tuple[int, list[list[int]], list[int]]:
-    diagram = DIAGRAM.search(line).group(1)
+    diagram_match = DIAGRAM.search(line)
+    joltage_match = JOLTAGE.search(line)
+    if diagram_match is None or joltage_match is None:
+        raise ValueError(f"cannot parse machine: {line!r}")
+
+    diagram = diagram_match.group(1)
     target = sum(1 << i for i, ch in enumerate(diagram) if ch == "#")
 
     buttons = [
         [int(light) for light in match.split(",")] for match in BUTTON.findall(line)
     ]
-    joltages = [int(j) for j in JOLTAGE.search(line).group(1).split(",")]
+    joltages = [int(j) for j in joltage_match.group(1).split(",")]
 
     return target, buttons, joltages
 
@@ -33,9 +38,11 @@ def press_counts(buttons: list[list[int]], joltages: list[int]) -> int:
     for index, button in enumerate(buttons):
         matrix[button, index] = 1
 
+    # scipy's stubs only allow a scalar lb/ub, but HiGHS takes one per row
+    target = np.asarray(joltages, dtype=float)
     result = milp(
         c=np.ones(len(buttons)),
-        constraints=LinearConstraint(matrix, joltages, joltages),
+        constraints=LinearConstraint(matrix, target, target),  # pyright: ignore[reportArgumentType]
         integrality=np.ones(len(buttons)),
         bounds=Bounds(0, np.inf),
     )

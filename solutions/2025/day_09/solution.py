@@ -43,7 +43,7 @@ class Solution(IntSplit2RowSolution):
                 candidate = area(tile1, tile2)
                 if candidate <= max_area:
                     continue
-                if loop.covers(box(x1, y1, *tile2)):
+                if loop.covers(box(x1, y1, tile2[0], tile2[1])):
                     max_area = candidate
 
         return max_area
