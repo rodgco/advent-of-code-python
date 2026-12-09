@@ -13,6 +13,17 @@ _released `2026-12-08`_
   `(device, visited)` states)
 - **2025 Day 12**: Completed (part 2 is story only)
 - **2025 Days 3-8**: Backfilled their "completed both parts" entries
+- **2024 Day 2**: Completed both parts (the previous attempt called a function
+  that never existed)
+
+- **Lint and types**: `ruff check`, `ruff format` and `pyright` are clean now
+  - **`solutions/base.py`**: `fun()` takes `self`, `InputType` includes
+    `list[list[str]]`, the `INTSPLIT2COL` and `STRMATCH` parsing return proper
+    types, and `STRMATCH` raises when a line doesn't match the pattern
+  - **`pyproject.toml`**: point `pyright` at the uv-managed `.venv`, which it
+    was not finding on its own
+  - **Solutions**: `fun()` overrides all take `text`, and the regex/`milp`
+    call sites handle their optional and array-typed arguments properly
 
 - **Performance**:
   - **2025 Day 2**: generate the ~100k repeated-digit ids instead of scanning
