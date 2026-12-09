@@ -14,6 +14,15 @@ _released `2026-12-08`_
 - **2025 Day 12**: Completed (part 2 is story only)
 - **2025 Days 3-8**: Backfilled their "completed both parts" entries
 
+- **Performance**:
+  - **2025 Day 2**: generate the ~100k repeated-digit ids instead of scanning
+    all 2.6M ids in the ranges (9.2s -> 0.2s)
+  - **2025 Day 4**: look up roll locations in a set rather than a list while
+    building the adjacency map (41.5s -> 0.03s)
+  - **2025 Day 8**: sort the junction box pairs by distance once and sweep them
+    with a union-find instead of rescanning every circuit per pair
+    (210s -> 0.07s)
+
 - **Dependencies**: refreshed the lockfile, added `matplotlib` and `shapely`
 - **`.gitignore`**: ignore local `mise.toml`, which holds the AoC session token
 
