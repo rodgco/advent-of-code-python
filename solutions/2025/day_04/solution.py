@@ -2,31 +2,31 @@
 
 # puzzle prompt: https://adventofcode.com/2025/day/4
 
-from ...base import AnyFullFunSolution
+from ...base import AnyFullFunSolution, answer
+
+ADJACENT_DELTAS = [
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+    (0, -1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+]
 
 
-def map_adjacents(location_of_paper_rolls):
-    adjacent_map = {}
-
-    adjacent_deltas = [
-        (-1, -1),
-        (-1, 0),
-        (-1, 1),
-        (0, -1),
-        (0, 1),
-        (1, -1),
-        (1, 0),
-        (1, 1),
-    ]
+def map_adjacents(location_of_paper_rolls: set[tuple[int, int]]):
+    adjacent_map: dict[tuple[int, int], int] = {}
 
     for row, col in location_of_paper_rolls:
         adjacent_map.setdefault((row, col), 0)
-        for deltas in adjacent_deltas:
-            r = row + deltas[0]
-            c = col + deltas[1]
-            if (r, c) in location_of_paper_rolls:
-                adjacent_map.setdefault((r, c), 0)
-                adjacent_map[(r, c)] += 1
+        for row_delta, col_delta in ADJACENT_DELTAS:
+            neighbour = (row + row_delta, col + col_delta)
+            # the rolls have to be a set: testing a list here is what made this
+            # setup take 41s instead of 10ms
+            if neighbour in location_of_paper_rolls:
+                adjacent_map[neighbour] = adjacent_map.get(neighbour, 0) + 1
 
     return adjacent_map
 
@@ -34,12 +34,10 @@ def map_adjacents(location_of_paper_rolls):
 def remove_roll_from_map(adjacent_map, location):
     row, col = location
     adjacent_map.pop(location)
-    for row_delta in range(-1, 2):
-        for col_delta in range(-1, 2):
-            r = row + row_delta
-            c = col + col_delta
-            if (r, c) in adjacent_map and (row_delta, col_delta) != (0, 0):
-                adjacent_map[(r, c)] -= 1
+    for row_delta, col_delta in ADJACENT_DELTAS:
+        neighbour = (row + row_delta, col + col_delta)
+        if neighbour in adjacent_map:
+            adjacent_map[neighbour] -= 1
 
 
 class Solution(AnyFullFunSolution):
@@ -47,43 +45,31 @@ class Solution(AnyFullFunSolution):
     _day = 4
 
     def fun(self, data):
-        location_of_paper_rolls = []
-
-        for row, line in enumerate(data.split("\n")):
-            for col, value in enumerate(line):
-                if value == "@":
-                    location_of_paper_rolls.append((row, col))
-
-        self.debug(f"Starting with {len(location_of_paper_rolls)} rolls.")
+        location_of_paper_rolls = {
+            (row, col)
+            for row, line in enumerate(data.split("\n"))
+            for col, value in enumerate(line)
+            if value == "@"
+        }
 
         return map_adjacents(location_of_paper_rolls)
 
+    @answer(1508)
     def part_1(self) -> int:
-        count = 0
+        return sum(1 for rollers in self.input.values() if rollers < 4)
 
-        adjacent_map = self.input
-
-        for value in adjacent_map.values():
-            if value < 4:
-                count += 1
-
-        return count
-
+    @answer(8538)
     def part_2(self) -> int:
         count = 0
 
         while True:
-            round_count = 0
-            locations = list(self.input.keys())
-            for location in locations:
-                value = self.input.get(location)
-                if value < 4:
-                    round_count += 1
-                    remove_roll_from_map(self.input, location)
+            removable = [
+                location for location, rollers in self.input.items() if rollers < 4
+            ]
+            if not removable:
+                return count
 
-            if round_count == 0:
-                break
+            for location in removable:
+                remove_roll_from_map(self.input, location)
 
-            count += round_count
-
-        return count
+            count += len(removable)
