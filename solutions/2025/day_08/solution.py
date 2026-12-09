@@ -2,12 +2,10 @@
 
 # puzzle prompt: https://adventofcode.com/2025/day/8
 
-from functools import reduce
-from operator import mul
+import numpy as np
+from scipy.spatial.distance import pdist
 
-from scipy.spatial import distance
-
-from ...base import IntSplit2RowSolution
+from ...base import IntSplit2RowSolution, answer
 
 
 class Solution(IntSplit2RowSolution):
@@ -16,58 +14,50 @@ class Solution(IntSplit2RowSolution):
 
     separator2 = ","
 
+    @answer((140008, 9253260633))
     def solve(self) -> tuple[int, int]:
-        self.debug(self.input)
+        boxes = np.asarray(self.input, dtype=np.int64)
+        target = 10 if self.use_test_data else 1000
 
-        n = 10 if self.use_test_data else 1000
-        part1 = 0
-        part2 = 0
+        # sort the ~500k junction box pairs by distance once, then sweep them
+        # with a union-find instead of rescanning every circuit per pair
+        ordered = np.argsort(pdist(boxes), kind="stable")
+        firsts, seconds = np.triu_indices(len(boxes), 1)
 
-        # Find the distances between all junction boxes
-        distances = {}
-        circuits = []
-        for index, jbox1 in enumerate(self.input):
-            for jbox2 in self.input[index + 1 :]:
-                dist = distance.euclidean(jbox1, jbox2)
-                distances[dist] = (tuple(jbox1), tuple(jbox2))
-                # self.debug(f"{jbox1} -> {jbox2} = {dist}")
-            circuits.append({tuple(jbox1)})
+        parent = list(range(len(boxes)))
+        size = [1] * len(boxes)
+        circuits = len(boxes)
+        part_1 = part_2 = 0
 
-        # Filter the n-th shortest distances
-        shortest = sorted(distances.keys())
-        self.debug(f"Shortest {n} => {shortest}\n\nCircuits => {circuits}")
+        def find(node: int) -> int:
+            while parent[node] != node:
+                parent[node] = parent[parent[node]]
+                node = parent[node]
+            return node
 
-        # built up the circuits for the n-shortest junction boxes
-        count1 = 0
-        count2 = len(circuits)
-        for dist in shortest:
-            jbox1, jbox2 = distances[dist]
-            self.debug(f"{dist} = {jbox1} -> {jbox2}")
-            for idx1, circuit1 in enumerate(circuits):
-                for idx2, circuit2 in enumerate(circuits[idx1 + 1 :]):
-                    if circuit1 is None or circuit2 is None:
-                        continue
-                    # self.debug(f"==> C1 {circuit1} C2 {circuit2}")
-                    if (jbox1 in circuit1 and jbox2 in circuit2) or (
-                        jbox2 in circuit1 and jbox1 in circuit2
-                    ):
-                        self.debug(f"Mashing {circuit1} {circuit2}")
-                        circuits[idx1] = circuit1.union(circuit2)
-                        circuits[idx1 + idx2 + 1] = {}
-                        count2 -= 1
+        for count, distance_index in enumerate(ordered, start=1):
+            box_1 = int(firsts[distance_index])
+            box_2 = int(seconds[distance_index])
 
-            count1 += 1
+            root_1 = find(box_1)
+            root_2 = find(box_2)
+            if root_1 != root_2:
+                if size[root_1] < size[root_2]:
+                    root_1, root_2 = root_2, root_1
+                parent[root_2] = root_1
+                size[root_1] += size[root_2]
+                circuits -= 1
 
-            if count1 == n:
-                sorted_circuits = sorted(circuits, key=len, reverse=True)
-                self.debug(sorted_circuits[:10])
-                part1 = reduce(mul, [len(circuit) for circuit in sorted_circuits[:3]])
+                if circuits == 1:
+                    part_2 = int(boxes[box_1][0] * boxes[box_2][0])
+                    if count > target:
+                        break
 
-            if count2 == 1:
-                self.debug("One single circuit")
-                part2 = jbox1[0] * jbox2[0]
-                break
+            if count == target:
+                biggest = sorted(
+                    (size[node] for node in range(len(boxes)) if parent[node] == node),
+                    reverse=True,
+                )[:3]
+                part_1 = biggest[0] * biggest[1] * biggest[2]
 
-        self.debug(circuits)
-
-        return [part1, part2]
+        return part_1, part_2
